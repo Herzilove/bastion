@@ -10,6 +10,7 @@ async function model(path,options={}){const r=await fetch(new URL(path,endpoint)
 function send(res,status,obj){res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'});res.end(JSON.stringify(obj))}
 http.createServer(async(req,res)=>{
  try{
+ if(req.method==='GET'&&/^\/assets\/(browser\.js|llama\.js|pdf(?:\.worker)?\.min\.mjs|wllama\.wasm)$/.test(req.url)){res.setHeader('Content-Type',req.url.endsWith('.wasm')?'application/wasm':'text/javascript');res.end(await fs.readFile(new URL('./dist'+req.url,import.meta.url)));return}
  if(req.url==='/'&&req.method==='GET'){res.setHeader('Content-Type','text/html; charset=utf-8');res.end(await fs.readFile(new URL('./index.html',import.meta.url)));return}
  if(req.url==='/status'){const m=await model('models');return send(res,200,{model:m.data[0].id})}
  if(!['/match','/import'].includes(req.url)||req.method!=='POST')return send(res,404,{error:'Page not found.'});

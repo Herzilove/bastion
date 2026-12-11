@@ -5,6 +5,11 @@ Compare one or two sets of job requirements against your own experience. Bastion
 
 [Read the one-page English pitch (PDF)](output/pdf/Bastion-Pitch-EN.pdf)
 
+## Use in a browser
+Open [the public app](https://bastion-job-check.vercel.app). Paste a public job URL or switch to pasted text. Choose a PDF with selectable text, DOCX, TXT or Markdown CV and review the extracted experience. The file is parsed in your browser. The browser starts with a local keyword comparison, with optional on-device Llama in Analysis options. The optional model download is about 808 MB and needs sufficient memory. Native Llama remains available in the installed app.
+
+The public URL reader receives only the job link. Pasted job text, CV content, prompts and results are processed on the device. Standard hosting and job-site requests reveal network metadata such as an IP address. No analytics or cloud model is used. Profile storage is opt-in. Avoid shared-device storage for private CVs.
+
 ## Run locally
 1. Install Node.js 22+ and a native [llama.cpp release](https://github.com/ggml-org/llama.cpp/releases) for your operating system and CPU. On macOS or Linux, put `llama-server` on PATH. On Windows, extract the runtime including its DLLs to `.runtime/bin/`, or set `LLAMA_SERVER` to the executable path.
 2. Clone this repository and run the following in its folder:
