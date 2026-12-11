@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "description": "Local job comparison and interview preparation",
   "scripts": {
-    "test": "node --test server.test.mjs import.test.mjs",
+    "test": "node --test server.test.mjs import.test.mjs browser.test.mjs",
     "build": "node scripts/build-site.mjs",
     "postinstall": "node scripts/build-site.mjs"
   },
