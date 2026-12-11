@@ -1,0 +1,19 @@
+import {spawn} from 'node:child_process';
+import {existsSync} from 'node:fs';
+import {fileURLToPath} from 'node:url';
+import path from 'node:path';
+const cwd=path.dirname(fileURLToPath(import.meta.url));
+const port=process.env.PORT||'8787', children=[];
+function launch(bin,args){const child=spawn(bin,args,{cwd,stdio:'inherit',windowsHide:true});children.push(child);child.on('error',e=>{console.error(e.message);stop(1)});child.on('exit',code=>stop(code||0));return child}
+let stopping=false;function stop(code=0){if(stopping)return;stopping=true;for(const c of children)c.kill();process.exit(code)}
+process.on('SIGINT',()=>stop());process.on('SIGTERM',()=>stop());
+if(!process.env.LLM_URL){
+ const model=process.env.MODEL_PATH||path.join(cwd,'.runtime','Qwen2.5-3B-Instruct.gguf');
+ if(!existsSync(model))throw Error('Modell fehlt. Siehe README.md.');
+ const bin=process.env.LLAMA_SERVER||(process.platform==='win32'?path.join(cwd,'.runtime','bin','llama-server.exe'):'llama-server');
+ launch(bin,['-m',model,'--host','127.0.0.1','--port','8788','--alias',path.basename(model,'.gguf')+' (CPU)','-ngl','0','-c','4096','-np','1','--no-webui','--log-disable']);
+ let ready=false;for(let i=0;i<120&&!ready;i++){try{ready=(await fetch('http://127.0.0.1:8788/health')).ok}catch{}if(!ready)await new Promise(r=>setTimeout(r,500))}
+ if(!ready){console.error('Modellstart nach 60 Sekunden abgebrochen.');stop(1)}
+}
+launch(process.execPath,['server.mjs']);console.log('Im Browser öffnen: http://127.0.0.1:'+port);
+
