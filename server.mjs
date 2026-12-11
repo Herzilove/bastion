@@ -1,3 +1,4 @@
+import {importJob} from './import-job.mjs';
 import {sharesContentTerm} from './evidence.mjs';
 import http from 'node:http';
 import fs from 'node:fs/promises';
@@ -11,11 +12,12 @@ http.createServer(async(req,res)=>{
  try{
  if(req.url==='/'&&req.method==='GET'){res.setHeader('Content-Type','text/html; charset=utf-8');res.end(await fs.readFile(new URL('./index.html',import.meta.url)));return}
  if(req.url==='/status'){const m=await model('models');return send(res,200,{model:m.data[0].id})}
- if(req.url!=='/match'||req.method!=='POST')return send(res,404,{error:'Page not found.'});
+ if(!['/match','/import'].includes(req.url)||req.method!=='POST')return send(res,404,{error:'Page not found.'});
  if(req.headers.origin&&req.headers.origin!=='http://'+req.headers.host)return send(res,403,{error:'Request from another origin is not allowed.'});
  if(!req.headers['content-type']?.startsWith('application/json'))return send(res,415,{error:'A JSON request is required.'});
- const chunks=[];let size=0;for await(const c of req){chunks.push(c);size+=c.length;if(size>40000)return send(res,413,{error:'Input is too long.'})}
+ const chunks=[];let size=0;for await(const c of req){chunks.push(c);size+=c.length;if(size>(req.url==='/import'?120000:40000))return send(res,413,{error:'Input is too long.'})}
  let data;try{data=JSON.parse(Buffer.concat(chunks).toString('utf8'))}catch{return send(res,400,{error:'Invalid JSON.'})}
+ if(req.url==='/import'){try{return send(res,200,await importJob(data))}catch(e){return send(res,422,{error:e.message})}}
  const jobs=lines(data?.job),profile=lines(data?.profile);
  if(!jobs.length||!profile.length||jobs.length>12||profile.length>20||jobs.concat(profile).join(' ').length>6000)return send(res,400,{error:'Enter 1–12 requirements and 1–20 profile statements, up to 6,000 characters in total per role.'});
  const id=(await model('models')).data[0].id,start=performance.now();

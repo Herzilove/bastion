@@ -1,3 +1,4 @@
 .runtime/
 *.log
 tmp/pdfs/
+node_modules/
