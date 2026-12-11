@@ -9,13 +9,13 @@ let stopping=false;function stop(code=0){if(stopping)return;stopping=true;for(co
 process.on('SIGINT',()=>stop());process.on('SIGTERM',()=>stop());
 if(!process.env.LLM_URL){
  const model=process.env.MODEL_PATH||path.join(cwd,'.runtime','Llama-3.2-1B-Instruct-Q4_K_M.gguf');
- if(!existsSync(model))throw Error('Modell fehlt. Siehe README.md.');
+ if(!existsSync(model))throw Error('Model file missing. See README.md for setup instructions.');
  const bin=process.env.LLAMA_SERVER||(process.platform==='win32'?path.join(cwd,'.runtime','bin','llama-server.exe'):'llama-server');
  launch(bin,['-m',model,'--host','127.0.0.1','--port',modelPort,'--alias',path.basename(model,'.gguf')+' (CPU)','-ngl','0','-c','4096','-np','1','--no-webui','--log-disable']);
  let ready=false;for(let i=0;i<120&&!ready;i++){try{ready=(await fetch('http://127.0.0.1:'+modelPort+'/health')).ok}catch{}if(!ready)await new Promise(r=>setTimeout(r,500))}
  process.env.LLM_URL='http://127.0.0.1:'+modelPort+'/v1/';
- if(!ready){console.error('Modellstart nach 60 Sekunden abgebrochen.');stop(1)}
+ if(!ready){console.error('The local model did not start within 60 seconds.');stop(1)}
 }
-launch(process.execPath,['server.mjs']);console.log('Im Browser öffnen: http://127.0.0.1:'+port);
+launch(process.execPath,['server.mjs']);console.log('Open in your browser: http://127.0.0.1:'+port);
 
 

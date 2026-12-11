@@ -1,7 +1,7 @@
 # Bastion
 **A private job comparison tool for applicants. Built with Llama.**
 
-Compare one or two sets of job requirements against your own experience. Bastion shows the exact profile sentence suggested for each requirement and flags gaps. Use the evidence to prepare interview examples or download a Markdown report. The demo interface is in German.
+Compare one or two sets of job requirements against your own experience. Bastion shows the exact profile sentence suggested for each requirement and flags gaps. Use the evidence to prepare interview examples or download a Markdown report. The demo interface and exported reports are in English.
 
 [Read the one-page English pitch (PDF)](output/pdf/Bastion-Pitch-EN.pdf)
 
@@ -23,12 +23,12 @@ Bastion has no application database or telemetry. Exporting a report saves a fil
 
 ## Run the demo
 - Enter one requirement and one experience statement per line in their respective fields. Up to 12 requirements per job, 20 profile statements and 6,000 characters per job/profile pair.
-- Expand **Zweite Stelle vergleichen** to enter a second role. Select **Stelle prüfen**.
-- Review matched quotes, missing evidence and interview prompts. Select **Bericht herunterladen** for a Markdown report.
+- Expand **Compare a second role** to enter a second role. Select **Check fit**.
+- Review matched quotes, missing evidence and interview prompts. Select **Download report** for a Markdown report.
 
 Run the API contract test with `node --test server.test.mjs`. It uses a model stub and needs no downloaded weights.
 
 Inspired by [Career Ops](https://github.com/career-ops-hq/career-ops). Bastion is an independent implementation.
 
-With Bastion and the default Llama model running, use `node scripts/test-local-llama.mjs` for a live English and German smoke test against the local model.
+With Bastion and the default Llama model running, use `node scripts/test-local-llama.mjs` for a live English smoke test against the local model.
 A conservative word-overlap check can discard a model-selected quote if it shares no meaningful term with the requirement. This reduces unrelated matches and can miss valid paraphrases. Confirm matches and gaps yourself.

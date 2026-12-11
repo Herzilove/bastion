@@ -11,7 +11,7 @@ test('Bastion HTTP contract',async t=>{
  mock.listen(0,'127.0.0.1');await once(mock,'listening');t.after(()=>mock.close());
  const app=spawn(process.execPath,['server.mjs'],{env:{...process.env,PORT:'18787',LLM_URL:'http://127.0.0.1:'+mock.address().port+'/v1/'},stdio:['ignore','pipe','inherit']});
  t.after(()=>app.kill());await once(app.stdout,'data');
- const base='http://127.0.0.1:18787', input={job:'SQL\nKubernetes',profile:'Ich nutze SQL.'};
+ const base='http://127.0.0.1:18787', input={job:'SQL\nKubernetes',profile:'I use SQL.'};
  const post=(data,headers={})=>fetch(base+'/match',{method:'POST',headers:{'Content-Type':'application/json',...headers},body:JSON.stringify(data)});
  assert.equal((await fetch(base)).status,200);
  assert.equal((await (await fetch(base+'/status')).json()).model,'test model');
