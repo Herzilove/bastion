@@ -1,27 +1,34 @@
 # Bastion
-Ein lokaler Bewerbungscheck zur Selbsteinschätzung. Pro Zeile eine Anforderung oder eine konkrete Erfahrung eingeben. Das Sprachmodell ordnet Anforderungen nummerierten Aussagen zu. Der Server übernimmt ausschließlich wörtliche Profilbelege, berechnet den Anteil der zugeordneten Anforderungen und wählt bis zu drei verschiedene Originalaussagen für den Lebenslauf. Markdown-Export direkt im Browser.
+**A private job comparison tool for applicants. Built with Llama.**
 
-## Auf diesem Windows-Rechner
-Im Projektordner mit Node.js 22 oder neuer ausführen:
+Compare one or two sets of job requirements against your own experience. Bastion shows the exact profile sentence suggested for each requirement and flags gaps. Use the evidence to prepare interview examples or download a Markdown report. The demo interface is in German.
 
-    node start.mjs
+[Read the one-page English pitch (PDF)](output/pdf/Bastion-Pitch-EN.pdf)
 
-Danach http://127.0.0.1:8787 öffnen. Strg+C beendet Web- und Modellserver. Die vorkonfigurierte CPU-Laufzeit und die Modelldatei liegen lokal in `.runtime` und gehören nicht ins Git-Repository.
+## Run locally
+1. Install Node.js 22+ and a native [llama.cpp release](https://github.com/ggml-org/llama.cpp/releases) for your operating system and CPU. On macOS or Linux, put `llama-server` on PATH. On Windows, extract the runtime including its DLLs to `.runtime/bin/`, or set `LLAMA_SERVER` to the executable path.
+2. Clone this repository and run the following in its folder:
 
-## Modell und Laufzeit auf einem anderen Rechner einrichten
-- Eine für die Zielhardware passende [llama.cpp-Version](https://github.com/ggml-org/llama.cpp/releases) installieren. Für einen Intel-Mac muss der Build x86_64 unterstützen.
-- Ein kompatibles Instruct-Modell im GGUF-Format ablegen. Die Demo verwendet die bereits auf diesem Rechner vorhandene Datei für Qwen2.5-3B-Instruct (2,10 GB), lokal zusätzlich unter `.runtime/Qwen2.5-3B-Instruct.gguf` verlinkt. Auf anderen Rechnern kann eine eigene GGUF-Datei über MODEL_PATH gewählt werden.
-- Auf macOS erwartet `node start.mjs` den Befehl `llama-server` im PATH. Unter Windows wird `.runtime/bin/llama-server.exe` erwartet. Mit `LLAMA_SERVER` und `MODEL_PATH` können die Pfade überschrieben werden. Der mitgelieferte Startbefehl verwendet CPU-Inferenz.
-- Optional einen bereits laufenden, lokalen OpenAI-kompatiblen Server mit Unterstützung für JSON-Schema nutzen. `LLM_URL` auf dessen Basisadresse mit abschließendem `/v1/` setzen und `node server.mjs` ausführen. Bastion verwendet das erste unter `/models` gemeldete Modell.
+       node scripts/get-model.mjs
+       node start.mjs
 
-## Umfang und Grenzen
-Vorausgefülltes, fiktives Beispiel. Maximal 12 Anforderungen, 20 Profilpunkte und insgesamt 6000 Zeichen. Der Nutzer wählt den Anforderungsteil einer Anzeige selbst aus. Zuordnungen sind Modellvorschläge und können falsch sein. Ein fehlender Beleg sagt nichts darüber aus, ob jemand eine Kompetenz besitzt. Der Prozentwert gewichtet alle Anforderungen gleich. Keine Jobsuche, Bewerberrangliste oder automatische Bewerbung. Keine Cloud-API, Datenbank oder Telemetrie. Web- und Modellserver sind an die Loopback-Adresse gebunden. Die App speichert keine Eingaben. Heruntergeladene Berichte verbleiben auf dem Gerät.
+3. Open http://127.0.0.1:8787 on the same machine. Ctrl+C stops the servers. The first download needs internet. Once the model and runtime are installed, the demo runs without a cloud account or an inference API key.
 
+The default is Meta Llama 3.2 1B Instruct, using [bartowski's Q4_K_M GGUF](https://huggingface.co/bartowski/Llama-3.2-1B-Instruct-GGUF). The setup script pins the model revision and verifies its SHA-256. The weights are downloaded separately. See the [Meta model card and terms](https://huggingface.co/meta-llama/Llama-3.2-1B-Instruct). For a different model, set `MODEL_PATH` to a compatible GGUF. The bundled launcher uses CPU inference. AMD acceleration and Intel Mac performance have not been tested.
 
-## Einstieg fürs Team
-1. Repository klonen und den Projektordner öffnen.
-2. Node.js 22 oder neuer und den lokalen Modellserver wie oben beschrieben einrichten. Für den reinen API-Test reicht Node.js (`node --test server.test.mjs`).
-3. Für die Demo `node start.mjs` ausführen und im Browser http://127.0.0.1:8787 öffnen.
-4. Eine Anforderung pro Zeile und die eigenen Erfahrungen eintragen. Optional „Zweite Stelle vergleichen“ öffnen. „Stelle prüfen“ zeigt Belege, offene Punkte und Fragen zum Üben fürs Gespräch.
+## What stays on the device
+The browser sends the profile and requirements to the Node server on loopback. Node calls llama.cpp on loopback. The model returns statement numbers. Node looks up the original evidence sentences, calculates coverage and selects up to three distinct original statements. Model choices can be wrong. Users should check each match and decide which gaps matter. A coverage percentage weights every requirement equally and does not estimate hiring odds.
 
-Inspiriert von [Career Ops](https://github.com/career-ops-hq/career-ops). Bastion verwendet eine eigenständige Implementierung. Modelldateien, persönliche Profile und Laufzeitprotokolle sind im bereitgestellten Stand nicht enthalten.
+Bastion has no application database or telemetry. Exporting a report saves a file locally. The repository contains synthetic examples only. The optional `LLM_URL` setting accepts a loopback HTTP endpoint with OpenAI-compatible JSON Schema support (base URL ending in `/v1/`).
+
+## Run the demo
+- Enter one requirement and one experience statement per line in their respective fields. Up to 12 requirements per job, 20 profile statements and 6,000 characters per job/profile pair.
+- Expand **Zweite Stelle vergleichen** to enter a second role. Select **Stelle prüfen**.
+- Review matched quotes, missing evidence and interview prompts. Select **Bericht herunterladen** for a Markdown report.
+
+Run the API contract test with `node --test server.test.mjs`. It uses a model stub and needs no downloaded weights.
+
+Inspired by [Career Ops](https://github.com/career-ops-hq/career-ops). Bastion is an independent implementation.
+
+With Bastion and the default Llama model running, use `node scripts/test-local-llama.mjs` for a live English and German smoke test against the local model.
+A conservative word-overlap check can discard a model-selected quote if it shares no meaningful term with the requirement. This reduces unrelated matches and can miss valid paraphrases. Confirm matches and gaps yourself.

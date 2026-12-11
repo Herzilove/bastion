@@ -12,7 +12,7 @@ let report='';
 function fill(){$('job2').value='';$('compare').open=false;for(const k of ['job','profile'])$(k).value=example[k];reset()}
 function reset(){$('out').hidden=true;$('msg').textContent='';report=''}
 fill();$('demo').onclick=fill;$('form').oninput=reset;
-async function status(){try{const r=await fetch('/status');if(!r.ok)throw Error();$('status').textContent='● Modell bereit · lokal'}catch{$('status').textContent='Modell derzeit offline'}}status();
+async function status(){try{const r=await fetch('/status');if(!r.ok)throw Error();const {model}=await r.json();$('status').textContent='● Lokal · '+model}catch{$('status').textContent='Modell derzeit offline'}}status();
 function add(tag,t,parent,cls){const n=document.createElement(tag);n.textContent=t;if(cls)n.className=cls;parent.append(n);return n}
 async function checkJob(job,profile){const r=await fetch('/match',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({job,profile})});const d=await r.json();if(!r.ok)throw Error(d.error);return d}
 function renderJob(d,o,title){let report='';if(title)add('h2',title,o);add('small','ERGEBNIS / MODELLVORSCHLAG',o);const count=d.rows.filter(x=>x.evidence).length;add('h2',count+' von '+d.rows.length+' Anforderungen zugeordnet',o);add('div',d.score+' %',o,'score');add('p','Prüfe, ob die vorgeschlagenen Beispiele wirklich passen.',o);

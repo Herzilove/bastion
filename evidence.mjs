@@ -1,0 +1,4 @@
+/* A conservative check on model-selected evidence. It may discard valid paraphrases. */
+const common=new Set(('a an the to of in on for from our with and or my we i build building experience knowledge ability working work using create creating skills management manage managing und oder mit die das der den dem des für von aus auf als an ein eine einem einen einer im in am ich wir mein meine unser unsere können kenntnisse erfahrung erfahrungen arbeiten arbeit erstellen erstelle erstellen team erforderlich required professional berufserfahrung').split(' '));
+function terms(text){return (text.toLocaleLowerCase().normalize('NFKC').match(/[\p{L}\p{N}]+/gu)||[]).filter(t=>t.length>=2&&!common.has(t))}
+export function sharesContentTerm(requirement,statement){const a=terms(requirement),b=terms(statement);return a.some(x=>b.some(y=>x===y||(Math.min(x.length,y.length)>=5&&(x.startsWith(y)||y.startsWith(x)))))}
